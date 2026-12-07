@@ -1,0 +1,509 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LLMComputeCalculator.Views.CalculatorView"
+             Background="{StaticResource PageBgBrush}">
+  <Grid ColumnDefinitions="445,4,*">
+    <!-- 左侧：参数配置面板 -->
+    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Background="{StaticResource PanelBgBrush}">
+      <StackPanel Spacing="12" Margin="14">
+
+        <!-- 1. 主流大模型选型 -->
+        <Border Classes="ConfigSection">
+          <StackPanel Spacing="9">
+            <TextBlock Text="1. 主流大模型选型" FontSize="14" FontWeight="Bold" />
+
+            <Button x:Name="OpenModelHubBtn" Classes="Primary" HorizontalAlignment="Stretch" Padding="10,7">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="从 Hugging Face / ModelScope 选模型" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Background="#38FFFFFF" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                  <TextBlock Text="实测权重" FontSize="10.5" Foreground="#FFFFFF" />
+                </Border>
+              </Grid>
+            </Button>
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <TextBlock Grid.Column="0" Text="模型系列筛选" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <ComboBox x:Name="FamilyFilterCombo" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="部署模型" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox x:Name="ModelCombo" HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <Border Classes="SubBox">
+              <StackPanel Spacing="5">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <TextBlock x:Name="ModelArchText" Grid.Column="0" FontSize="12" FontWeight="SemiBold"
+                             Foreground="{StaticResource AccentBlueBrush}" TextWrapping="Wrap" />
+                  <Border Grid.Column="1" Background="{StaticResource AccentBlueSoftBrush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Top">
+                    <TextBlock x:Name="ModelMaxCtxText" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource AccentBlueBrush}" />
+                  </Border>
+                </Grid>
+                <TextBlock x:Name="ModelAttnText" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock x:Name="ModelNoteText" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                <Grid x:Name="RemoteModelActions" ColumnDefinitions="Auto,*,Auto" IsVisible="False" Margin="0,3,0,0">
+                  <Button x:Name="OpenRemoteRepoBtn" Grid.Column="0" Content="查看官方仓库 ↗" Classes="LinkBtn" />
+                  <Button x:Name="RemoveRemoteModelBtn" Grid.Column="2" Content="移除此导入模型" Background="Transparent" Foreground="{StaticResource AccentRedBrush}" FontSize="11.5" Padding="4,2" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- 2. 量化与显存策略 -->
+        <Border Classes="ConfigSection">
+          <StackPanel Spacing="9">
+            <TextBlock Text="2. 量化与显存策略" FontSize="14" FontWeight="Bold" />
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="权重量化" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox x:Name="QuantCombo" HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="KV Cache 精度" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox x:Name="KvPrecisionCombo" HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Spacing="2">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="单卡显存利用率上限" FontSize="12" />
+                <TextBlock x:Name="MemUtilLabel" Grid.Column="1" Text="88%" FontSize="12" FontWeight="Bold" />
+              </Grid>
+              <Slider x:Name="MemUtilSlider" Minimum="0.70" Maximum="0.95" TickFrequency="0.01" IsSnapToTickEnabled="True" Value="0.88" />
+            </StackPanel>
+
+            <StackPanel x:Name="SpeculativePanel" Spacing="6" IsVisible="True">
+              <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,2" />
+              <CheckBox x:Name="SpeculativeCheck" Content="启用投机解码加速 (DSpark / MTP)" FontSize="12" />
+              <StackPanel x:Name="SpecSpeedupPanel" Spacing="2" IsVisible="False">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="单路预期解码提速" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="SpecSpeedupLabel" Grid.Column="1" Text="2.2× (随并发自动衰减)" FontSize="11.5" FontWeight="Bold" />
+                </Grid>
+                <Slider x:Name="SpecSpeedupSlider" Minimum="1.4" Maximum="3.5" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="2.2" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- 3. 业务场景、并发与输入输出 -->
+        <Border Classes="ConfigSection">
+          <StackPanel Spacing="10">
+            <TextBlock Text="3. 业务场景、并发与输入输出" FontSize="14" FontWeight="Bold" />
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="业务场景快速预设" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <UniformGrid x:Name="ScenarioGrid" Columns="2" />
+              <TextBlock x:Name="ScenarioDescText" FontSize="11.5" Foreground="{StaticResource AccentBlueBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource BorderSubtleBrush}" />
+
+            <!-- 并发数 -->
+            <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="5">
+                <TextBlock Grid.Column="0" Text="并发访问数量" FontSize="12.5" VerticalAlignment="Center" />
+                <TextBox x:Name="ConcurrencyBox" Grid.Column="1" Width="64" Text="8" HorizontalContentAlignment="Right" />
+                <TextBlock Grid.Column="2" Text="路" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <Button x:Name="ConcMinusBtn" Grid.Column="3" Content="−" Classes="Secondary" Width="28" Height="28" Padding="0" HorizontalContentAlignment="Center" />
+                <Button x:Name="ConcPlusBtn" Grid.Column="4" Content="+" Classes="Secondary" Width="28" Height="28" Padding="0" HorizontalContentAlignment="Center" />
+              </Grid>
+              <Slider x:Name="ConcurrencySlider" Minimum="1" Maximum="256" TickFrequency="1" IsSnapToTickEnabled="True" Value="8" />
+            </StackPanel>
+
+            <!-- 上下文窗口上限 -->
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="上下文窗口上限" FontSize="12.5" />
+                <TextBlock x:Name="ContextReadoutText" Grid.Column="1" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+              </Grid>
+              <UniformGrid x:Name="ContextGrid" Columns="5" />
+            </StackPanel>
+
+            <!-- 平均输入 / 输出 -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="平均输入 (Input)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="InputUnitKBtn" Content="K" FontSize="11" Padding="7,2" CornerRadius="4" />
+                    <Button x:Name="InputUnitTokBtn" Content="tok" FontSize="11" Padding="6,2" CornerRadius="4" />
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                  <TextBox x:Name="InputTokensBox" Grid.Column="0" Text="4.0" />
+                  <TextBlock x:Name="InputUnitSuffix" Grid.Column="1" Text="K" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Width="22" />
+                </Grid>
+                <TextBlock x:Name="InputExactText" Text="= 4096 tokens" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="平均输出 (Output)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="OutputUnitKBtn" Content="K" FontSize="11" Padding="7,2" CornerRadius="4" />
+                    <Button x:Name="OutputUnitTokBtn" Content="tok" FontSize="11" Padding="6,2" CornerRadius="4" />
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                  <TextBox x:Name="OutputTokensBox" Grid.Column="0" Text="1.0" />
+                  <TextBlock x:Name="OutputUnitSuffix" Grid.Column="1" Text="K" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Width="22" />
+                </Grid>
+                <TextBlock x:Name="OutputExactText" Text="= 1024 tokens" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+              </StackPanel>
+            </Grid>
+
+            <CheckBox x:Name="ReserveFullCtxCheck" Content="按满上下文窗口预留 KV 显存（更保守）" FontSize="12" />
+          </StackPanel>
+        </Border>
+
+        <!-- 4. 加速卡 / GPU 选型 -->
+        <Border Classes="ConfigSection">
+          <StackPanel Spacing="9">
+            <TextBlock Text="4. 加速卡 / GPU 选型" FontSize="14" FontWeight="Bold" />
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <TextBlock x:Name="VendorCountLabel" Grid.Column="0" Text="厂商筛选" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <ComboBox x:Name="VendorFilterCombo" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="算力卡型号" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox x:Name="GpuCombo" HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+              <Border Grid.Column="0" Classes="SubBox" Padding="8">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="单卡显存" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="GpuVramPill" FontSize="12.5" FontWeight="Bold" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="SubBox" Padding="8">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="显存带宽" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="GpuBwPill" FontSize="12.5" FontWeight="Bold" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Classes="SubBox" Padding="8">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="FP16 算力" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="GpuFp16Pill" FontSize="12.5" FontWeight="Bold" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <TextBlock x:Name="GpuInterconnectNote" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <!-- 5. 单机 / 多机与互联配置 -->
+        <Border Classes="ConfigSection">
+          <StackPanel Spacing="9">
+            <TextBlock Text="5. 单机 / 多机与互联配置" FontSize="14" FontWeight="Bold" />
+
+            <StackPanel Spacing="4">
+              <RadioButton x:Name="ModeSingleNode" Content="单机部署（默认）" GroupName="DeployMode" IsChecked="True" FontSize="12.5" />
+              <RadioButton x:Name="ModeMultiDist" Content="多机分布式（单模型跨机）" GroupName="DeployMode" FontSize="12.5" />
+              <RadioButton x:Name="ModeMultiReplica" Content="多机多副本（横向扩展并发）" GroupName="DeployMode" FontSize="12.5" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Grid.Column="0" Text="单台 / 单超节点卡数" FontSize="12" VerticalAlignment="Center" />
+              <ComboBox x:Name="CardsPerNodeCombo" Grid.Column="1" Width="150" />
+            </Grid>
+
+            <StackPanel x:Name="InterconnectPanel" Spacing="5" IsVisible="False">
+              <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,2" />
+              <TextBlock Text="跨机互联网络" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox x:Name="InterconnectCombo" HorizontalAlignment="Stretch" />
+              <TextBlock x:Name="InterconnectSummaryText" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <StackPanel x:Name="ReplicasPanel" Spacing="6" IsVisible="False">
+              <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,2" />
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                <TextBlock Grid.Column="0" Text="目标副本数量（最低）" FontSize="12" VerticalAlignment="Center" />
+                <Button x:Name="RepMinusBtn" Grid.Column="1" Content="−" Classes="Secondary" Width="28" Height="28" Padding="0" HorizontalContentAlignment="Center" />
+                <TextBlock x:Name="ReplicasLabel" Grid.Column="2" Text="2 个副本" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
+                <Button x:Name="RepPlusBtn" Grid.Column="3" Content="+" Classes="Secondary" Width="28" Height="28" Padding="0" HorizontalContentAlignment="Center" />
+              </Grid>
+              <TextBlock Text="多副本模式按单台（或单实例）独立承载模型，通过网关负载均衡实现高并发线性扩展，无跨机模型切分通信损耗。"
+                         FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- 6. 成本、功耗与电费参数 -->
+        <Border Classes="ConfigSection">
+          <StackPanel Spacing="9">
+            <TextBlock Text="6. 成本、功耗与电费参数" FontSize="14" FontWeight="Bold" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Grid.Column="0" Spacing="3">
+                <TextBlock Text="单卡参考价 (万元)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox x:Name="CardPriceBox" Text="9.5" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="整机底座价 (万元/台)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox x:Name="ServerBasePriceBox" Text="12.0" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+              <StackPanel Grid.Column="0" Spacing="3">
+                <TextBlock Text="工业电价 (元/度)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox x:Name="ElecPriceBox" Text="0.85" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="机房 PUE" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox x:Name="PueBox" Text="1.35" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="3">
+                <TextBlock Text="折旧 (年)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox x:Name="DepYearsBox" Text="3" />
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Spacing="2">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="平均业务负载率" FontSize="12" />
+                <TextBlock x:Name="LoadRatioLabel" Grid.Column="1" Text="65% · 每日 24h" FontSize="12" FontWeight="Bold" />
+              </Grid>
+              <Slider x:Name="LoadRatioSlider" Minimum="0.15" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="0.65" />
+            </StackPanel>
+
+            <TextBlock Text="提示：单卡价格已按所选型号预填市场参考估值，可根据实际采购报价修改。"
+                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <GridSplitter Grid.Column="1" Background="{StaticResource BorderSubtleBrush}" ResizeDirection="Columns" />
+
+    <!-- 右侧：实时计算结果看板 -->
+    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Background="{StaticResource PageBgBrush}">
+      <StackPanel Spacing="14" Margin="18">
+
+        <!-- 导出/导入通知栏 -->
+        <Border x:Name="NoticeBanner" IsVisible="False" Background="#1F16A34A" BorderBrush="#4D16A34A" BorderThickness="1" CornerRadius="8" Padding="12,8">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="NoticeText" Grid.Column="0" FontSize="12" Foreground="#15803D" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button x:Name="CloseNoticeBtn" Grid.Column="1" Content="关闭" Background="Transparent" Foreground="#475569" FontSize="11.5" Padding="6,2" />
+          </Grid>
+        </Border>
+
+        <!-- 核心汇总 Hero Card -->
+        <Border Classes="Card">
+          <StackPanel Spacing="13">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <TextBlock x:Name="HeroModelTitle" Grid.Column="0" FontSize="18.5" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button x:Name="ExportMdBtn" Content="Markdown" Classes="Secondary" FontSize="12" Padding="10,5" />
+                <Button x:Name="ExportCsvBtn" Content="CSV" Classes="Secondary" FontSize="12" Padding="10,5" />
+                <Border x:Name="HeroStatusBadge" CornerRadius="6" Padding="9,5" VerticalAlignment="Center">
+                  <TextBlock x:Name="HeroStatusText" FontSize="12" FontWeight="Bold" />
+                </Border>
+              </StackPanel>
+            </Grid>
+
+            <!-- 高亮显卡与推荐卡数横幅 -->
+            <Border x:Name="HeroBannerBox" CornerRadius="10" BorderThickness="1.5" Padding="13">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border x:Name="HeroIconBox" Grid.Column="0" Width="46" Height="46" CornerRadius="10" VerticalAlignment="Center">
+                  <TextBlock x:Name="HeroIconGlyph" Text="GPU" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="5">
+                  <WrapPanel Orientation="Horizontal">
+                    <TextBlock x:Name="HeroCardsPrefix" FontSize="20" FontWeight="Bold" Margin="0,0,7,0" VerticalAlignment="Bottom" />
+                    <TextBlock x:Name="HeroGpuName" FontSize="16.5" FontWeight="Bold" VerticalAlignment="Bottom" TextWrapping="Wrap" />
+                  </WrapPanel>
+                  <WrapPanel x:Name="HeroTagsPanel" Orientation="Horizontal" />
+                  <TextBlock x:Name="HeroWorkloadLine" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- 3列核心指标 -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+              <Border Grid.Column="0" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="推荐总卡数" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="MetricTotalCards" FontSize="20" FontWeight="Bold" />
+                  <TextBlock x:Name="MetricMinCardsSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="服务器台数" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="MetricTotalNodes" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentIndigoBrush}" />
+                  <TextBlock x:Name="MetricNodesSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="单实例显存需求" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="MetricReqVram" FontSize="20" FontWeight="Bold" />
+                  <TextBlock x:Name="MetricReqVramSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <!-- 2列吞吐指标 -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <Border Grid.Column="0" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="单路吞吐 (单用户)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="MetricSingleUserTps" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" />
+                  <TextBlock x:Name="MetricSingleUserSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="并发总吞吐 (系统总计)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="MetricTotalTps" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentPurpleBrush}" />
+                  <TextBlock x:Name="MetricTotalTpsSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <!-- 推荐部署拓扑 -->
+            <Border Background="{StaticResource AccentBlueSoftBrush}" CornerRadius="8" Padding="11,9">
+              <TextBlock x:Name="TopologyBannerText" FontSize="13" FontWeight="SemiBold" Foreground="#1E3A8A" TextWrapping="Wrap" />
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- 警告与兼容性提示 -->
+        <Border x:Name="WarningsCard" IsVisible="False" Background="#19EA580C" BorderBrush="#66EA580C" BorderThickness="1" CornerRadius="10" Padding="13">
+          <StackPanel Spacing="5">
+            <TextBlock Text="⚠ 部署兼容性与风险提示" FontSize="13.5" FontWeight="Bold" Foreground="#C2410C" />
+            <StackPanel x:Name="WarningsListHost" Spacing="4" />
+          </StackPanel>
+        </Border>
+
+        <!-- 单实例显存拆解 -->
+        <Border Classes="Card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+              <TextBlock Grid.Column="0" Text="单实例显存拆解（统一二进制 GiB）" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+              <Border x:Name="VerifiedIndexBadge" Grid.Column="1" Background="#2416A34A" CornerRadius="4" Padding="7,2" VerticalAlignment="Center" IsVisible="False">
+                <TextBlock Text="已核验权重包索引" FontSize="11" FontWeight="SemiBold" Foreground="#15803D" />
+              </Border>
+              <TextBlock x:Name="VramSummaryRight" Grid.Column="3" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- 原生矢量堆叠条形图 -->
+            <Border Background="#E2E8F0" CornerRadius="6" Height="22" ClipToBounds="True">
+              <Grid x:Name="VramBarGrid">
+                <Border x:Name="VramBarWeight" Background="#2563EB" Margin="0,0,1,0" />
+                <Border x:Name="VramBarKv" Background="#16A34A" Margin="0,0,1,0" />
+                <Border x:Name="VramBarAct" Background="#EA580C" Margin="0,0,1,0" />
+              </Grid>
+            </Border>
+
+            <WrapPanel x:Name="VramLegendPanel" Orientation="Horizontal" />
+          </StackPanel>
+        </Border>
+
+        <!-- 理论性能估算 -->
+        <Border Classes="Card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="理论性能估算（芯片与路径校准 Roofline）" FontSize="15" FontWeight="Bold" />
+              <TextBlock x:Name="SpecStatusRightText" Grid.Column="1" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+              <Border Grid.Column="0" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="预估 TTFT (首字延迟)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="PerfTtftVal" FontSize="18" FontWeight="Bold" />
+                  <TextBlock x:Name="PerfTtftSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="预估 TPOT (单字延迟)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="PerfTpotVal" FontSize="18" FontWeight="Bold" />
+                  <TextBlock Text="每 Token 解码间隔" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="单路吞吐 (单用户)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="PerfPerUserVal" FontSize="18" FontWeight="Bold" />
+                  <TextBlock Text="单请求流式输出速率" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="3" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="并发吞吐 (总计)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="PerfTotalVal" FontSize="18" FontWeight="Bold" />
+                  <TextBlock x:Name="PerfTotalSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <StackPanel Spacing="3">
+              <TextBlock x:Name="ExecPathText" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+              <TextBlock x:Name="BottleneckText" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- 功耗、电费与 TCO 成本测算 -->
+        <Border Classes="Card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="功耗、电费与 TCO 成本测算" FontSize="15" FontWeight="Bold" />
+              <TextBlock x:Name="TcoAssumptionRight" Grid.Column="1" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+              <Border Grid.Column="0" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="机房总供电需求 (含PUE)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="TcoPowerVal" FontSize="18" FontWeight="Bold" />
+                  <TextBlock x:Name="TcoPowerSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="预估电费 (月 / 年)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="TcoElecVal" FontSize="18" FontWeight="Bold" />
+                  <TextBlock x:Name="TcoElecSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="硬件总投入 / 月度 TCO" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="TcoMonthlyVal" FontSize="18" FontWeight="Bold" />
+                  <TextBlock x:Name="TcoMonthlySub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="3" Classes="SubBox">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="百万输出 Token 成本" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock x:Name="TcoCostPerMVal" FontSize="18" FontWeight="Bold" />
+                  <TextBlock x:Name="TcoCostPerMSub" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- 算法与公式代入追踪 -->
+        <Border Classes="Card" Padding="12">
+          <Expander Header="本次计算具体算法与公式代入（可展开/收起）" IsExpanded="True" HorizontalAlignment="Stretch" FontWeight="Bold" FontSize="14.5">
+            <StackPanel x:Name="FormulaStepsHost" Spacing="8" Margin="0,8,0,0" />
+          </Expander>
+        </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

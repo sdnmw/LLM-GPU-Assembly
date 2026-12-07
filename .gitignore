@@ -1,0 +1,19 @@
+# macOS & OS clutter
+.DS_Store
+Thumbs.db
+
+# Legacy HTML / Electron prototypes (excluded from pure native open-source repo)
+WindowsElectron/
+WindowsBuild/
+LLM算力计算_网页版.html
+LLM算力计算_Win64_桌面版.zip
+
+# Build outputs & packaged installers (distributed via GitHub Releases)
+*.app/
+*.dmg
+*.pkg
+*.zip
+*.exe
+WindowsNative/bin/
+WindowsNative/obj/
+WindowsNative/publish/

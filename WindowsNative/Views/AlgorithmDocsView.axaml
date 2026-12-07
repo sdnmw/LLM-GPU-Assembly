@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LLMComputeCalculator.Views.AlgorithmDocsView"
+             Background="{StaticResource PageBgBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16" Margin="22">
+      <StackPanel Spacing="4">
+        <TextBlock Text="算力与显存估算核心算法说明" FontSize="20" FontWeight="Bold" />
+        <TextBlock Text="以下公式完整对应本程序计算引擎（ComputeEngine）中的每一项推导逻辑，涵盖显存占用、多卡拓扑对齐、Roofline 推理时延估算，以及多机分布式与多副本扩展模型。"
+                   FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel x:Name="SectionsHost" Spacing="14" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

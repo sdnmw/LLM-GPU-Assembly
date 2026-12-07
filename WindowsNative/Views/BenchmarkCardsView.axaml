@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LLMComputeCalculator.Views.BenchmarkCardsView"
+             Background="{StaticResource PageBgBrush}">
+  <Grid RowDefinitions="Auto,*">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="22,20,22,12" ColumnSpacing="14">
+      <StackPanel Grid.Column="0" Spacing="4">
+        <TextBlock Text="DeepSeek-V4-Flash 单台服务器/一体机 公开性能卡片" FontSize="20" FontWeight="Bold" />
+        <TextBlock Text="收录 NVIDIA H20、RTX PRO 6000、L20、RTX 5090、RTX 4090 与华为昇腾 910B / 910C 单台 4 卡或 8 卡公开测试报告结论，每张卡片均附原始报告链接。"
+                   FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <TextBox x:Name="FilterBox" Grid.Column="1" Width="250" Watermark="搜索显卡（如 H20 / 910B / 5090）" VerticalAlignment="Center" />
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="CardsHost" Spacing="16" Margin="22,4,22,22" />
+    </ScrollViewer>
+  </Grid>
+</UserControl>

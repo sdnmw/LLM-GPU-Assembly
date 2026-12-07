@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LLMComputeCalculator.Views.HardwareCatalogView"
+             Background="{StaticResource PageBgBrush}">
+  <Grid RowDefinitions="Auto,*">
+    <!-- 顶部筛选栏 -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="22,20,22,12" ColumnSpacing="10">
+      <StackPanel Grid.Column="0" Spacing="4">
+        <TextBlock Text="公开 AI 算力卡硬件规格库" FontSize="20" FontWeight="Bold" />
+        <TextBlock Text="覆盖 NVIDIA、华为昇腾、天数智芯、寒武纪、海光 DCU、沐曦 MetaX 等主流公开计算卡规格参数。"
+                   FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <ComboBox x:Name="VendorCombo" Grid.Column="1" Width="190" VerticalAlignment="Center" />
+      <TextBox x:Name="SearchBox" Grid.Column="2" Width="200" Watermark="搜索型号..." VerticalAlignment="Center" />
+    </Grid>
+
+    <!-- 卡片列表 -->
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="CardsHost" Spacing="10" Margin="22,4,22,22" />
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LLMComputeCalculator.Views.ModelHubPickerWindow"
+        Title="从 Hugging Face / ModelScope 导入官方模型"
+        Width="880" Height="650" MinWidth="780" MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBgBrush}">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- Header -->
+    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="18,12">
+      <StackPanel Spacing="3">
+        <TextBlock Text="从 Hugging Face / ModelScope 导入官方模型" FontSize="16" FontWeight="Bold" />
+        <TextBlock Text="自动拉取官方仓库真实权重体积（model.safetensors.index.json / .safetensors / .gguf）与 config.json 架构参数，精准算卡。"
+                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <!-- Search Toolbar -->
+    <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="18,10">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="Auto,*">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+            <RadioButton x:Name="SrcModelScope" Content="ModelScope 魔搭" GroupName="HubSource" IsChecked="True" />
+            <RadioButton x:Name="SrcHfMirror" Content="HF-Mirror (国内镜像)" GroupName="HubSource" />
+            <RadioButton x:Name="SrcHuggingFace" Content="Hugging Face" GroupName="HubSource" />
+          </StackPanel>
+          <TextBlock Grid.Column="1" Text="国内网络推荐 ModelScope 或 HF-Mirror" FontSize="11.5"
+                     Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBox x:Name="QueryBox" Grid.Column="0" Watermark="输入模型关键词（如 Qwen3、DeepSeek）或直接粘贴 Repo ID（如 Qwen/Qwen3-32B）" />
+          <Button x:Name="SearchBtn" Grid.Column="1" Content="搜索" Classes="Primary" Padding="16,6" />
+          <Button x:Name="DirectInspectBtn" Grid.Column="2" Content="直接解析权重" Classes="Secondary" IsVisible="False" />
+        </Grid>
+
+        <WrapPanel x:Name="PopularPanel" Orientation="Horizontal">
+          <TextBlock Text="热门快速拉取：" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Split Main Body -->
+    <Grid Grid.Row="2" ColumnDefinitions="310,1,*">
+      <!-- Left: Search Results -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,*" Background="{StaticResource CardBgBrush}">
+        <Border Grid.Row="0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="ResultsHeaderText" Text="搜索结果（ModelScope）" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+            <TextBlock x:Name="SearchingBadge" Grid.Column="1" Text="搜索中..." FontSize="11" Foreground="{StaticResource AccentBlueBrush}" IsVisible="False" />
+          </Grid>
+        </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="ResultsListHost" Spacing="4" Margin="8" />
+        </ScrollViewer>
+      </Grid>
+
+      <Border Grid.Column="1" Background="{StaticResource BorderSubtleBrush}" />
+
+      <!-- Right: Inspector -->
+      <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Background="{StaticResource PageBgBrush}">
+        <StackPanel x:Name="InspectorHost" Spacing="12" Margin="16" />
+      </ScrollViewer>
+    </Grid>
+
+    <!-- Footer -->
+    <Border Grid.Row="3" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="18,12">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock x:Name="FooterStatusText" Grid.Column="0" Text="支持 Hugging Face、HF-Mirror 及 ModelScope 公开模型仓库"
+                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button x:Name="CancelBtn" Grid.Column="1" Content="取消" Classes="Secondary" Padding="16,7" />
+        <Button x:Name="ImportBtn" Grid.Column="2" Content="导入并按真实权重计算卡数" Classes="Primary" IsEnabled="False" Padding="16,7" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
