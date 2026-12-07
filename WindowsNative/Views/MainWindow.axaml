@@ -10,10 +10,9 @@
   <Grid ColumnDefinitions="228,1,*">
     <!-- Left Sidebar -->
     <Border Grid.Column="0" Background="{StaticResource SidebarBgBrush}" Padding="12,16">
-      <Grid RowDefinitions="Auto,*,Auto">
-        <StackPanel Grid.Row="0" Spacing="4" Margin="8,2,8,16">
+      <Grid RowDefinitions="Auto,*">
+        <StackPanel Grid.Row="0" Spacing="4" Margin="8,2,8,14">
           <TextBlock Text="LLM 算力计算" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
-          <TextBlock Text="Windows 原生桌面版" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" Spacing="5">
@@ -22,13 +21,6 @@
           <Button x:Name="NavHardware" Classes="NavItem" Content="国产与 NVIDIA 显卡库" />
           <Button x:Name="NavAlgorithms" Classes="NavItem" Content="算法与公式说明" />
         </StackPanel>
-
-        <Border Grid.Row="2" Background="#DDE3EC" CornerRadius="8" Padding="10,8" Margin="2,8,2,0">
-          <StackPanel Spacing="2">
-            <TextBlock Text="原生离线引擎 · 无 HTML 依赖" FontSize="11" FontWeight="SemiBold" Foreground="#334155" />
-            <TextBlock Text="24 主流模型 · 56 款加速卡 · 7 组公开实测" FontSize="10.5" Foreground="#64748B" TextWrapping="Wrap" />
-          </StackPanel>
-        </Border>
       </Grid>
     </Border>
 

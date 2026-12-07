@@ -13,7 +13,7 @@ public static class ReportExporter
 
         sb.AppendLine("# LLM 算力与成本选型评估报告");
         sb.AppendLine();
-        sb.AppendLine($"> 生成时间：{nowStr}  |  工具：LLM 算力计算 (Windows 原生桌面版)");
+        sb.AppendLine($"> 生成时间：{nowStr}  |  工具：LLM 算力计算 (Windows)");
         sb.AppendLine();
         sb.AppendLine("## 1. 核心评估结论");
         sb.AppendLine();
