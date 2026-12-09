@@ -111,11 +111,11 @@ public partial class HardwareCatalogView : UserControl
         header.Children.Add(badges);
         root.Children.Add(header);
 
-        // 6-column metrics grid
+        // 7-column metrics grid
         var metricsGrid = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("*,*,*,*,1.35*,0.8*"),
-            ColumnSpacing = 12
+            ColumnDefinitions = new ColumnDefinitions("*,*,*,*,1.3*,0.75*,1.15*"),
+            ColumnSpacing = 10
         };
         AddMetricCell(metricsGrid, 0, "单卡显存", $"{(int)gpu.VramGB} GB ({gpu.MemoryType})");
         AddMetricCell(metricsGrid, 1, "显存带宽", $"{gpu.MemoryBandwidthGBs:F0} GB/s");
@@ -123,6 +123,8 @@ public partial class HardwareCatalogView : UserControl
         AddMetricCell(metricsGrid, 3, "FP8/INT8", $"{gpu.Fp8OrInt8TOPS:F0} TOPS");
         AddMetricCell(metricsGrid, 4, "机内互联", gpu.IntraNodeInterconnect);
         AddMetricCell(metricsGrid, 5, "TDP 功耗", $"{gpu.TdpWatts} W");
+        var priceLabel = string.IsNullOrWhiteSpace(gpu.OfficialPriceLabel) ? "无官方资料" : gpu.OfficialPriceLabel;
+        AddMetricCell(metricsGrid, 6, "官方价格", priceLabel, muted: priceLabel == "无官方资料");
         root.Children.Add(metricsGrid);
 
         // Notes
@@ -138,7 +140,7 @@ public partial class HardwareCatalogView : UserControl
         return card;
     }
 
-    private static void AddMetricCell(Grid grid, int col, string title, string value)
+    private static void AddMetricCell(Grid grid, int col, string title, string value, bool muted = false)
     {
         var sp = new StackPanel { Spacing = 2 };
         sp.Children.Add(new TextBlock
@@ -150,8 +152,9 @@ public partial class HardwareCatalogView : UserControl
         sp.Children.Add(new TextBlock
         {
             Text = value,
-            FontSize = 12.5,
-            FontWeight = FontWeight.SemiBold,
+            FontSize = 12,
+            FontWeight = muted ? FontWeight.Normal : FontWeight.SemiBold,
+            Foreground = new SolidColorBrush(Color.Parse(muted ? "#64748B" : "#0F172A")),
             TextWrapping = TextWrapping.Wrap
         });
         Grid.SetColumn(sp, col);

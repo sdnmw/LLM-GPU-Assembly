@@ -71,13 +71,14 @@ struct HardwareCatalogView: View {
                                 }
                             }
 
-                            HStack(spacing: 16) {
+                            HStack(spacing: 14) {
                                 metricCell("单卡显存", "\(Int(gpu.vramGB)) GB (\(gpu.memoryType))")
                                 metricCell("显存带宽", String(format: "%.0f GB/s", gpu.memoryBandwidthGBs))
                                 metricCell("FP16/BF16", String(format: "%.0f TFLOPS", gpu.fp16TFLOPS))
                                 metricCell("FP8/INT8", String(format: "%.0f TOPS", gpu.fp8OrInt8TOPS))
                                 metricCell("机内互联", gpu.intraNodeInterconnect)
                                 metricCell("TDP 功耗", "\(gpu.tdpWatts) W")
+                                metricCell("官方价格", gpu.officialPriceLabel, muted: gpu.officialPriceLabel == "无官方资料")
                             }
 
                             Text(gpu.notes)
@@ -96,13 +97,14 @@ struct HardwareCatalogView: View {
         .background(Color(nsColor: .underPageBackgroundColor))
     }
 
-    private func metricCell(_ title: String, _ value: String) -> some View {
+    private func metricCell(_ title: String, _ value: String, muted: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.caption2)
                 .foregroundColor(.secondary)
             Text(value)
-                .font(.caption.bold().monospacedDigit())
+                .font(muted ? .caption : .caption.bold().monospacedDigit())
+                .foregroundColor(muted ? .secondary : .primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

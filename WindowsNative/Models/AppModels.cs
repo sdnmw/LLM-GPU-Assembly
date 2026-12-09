@@ -221,6 +221,7 @@ public sealed class GPUCardSpec
     [JsonPropertyName("prefillMFU")] public double PrefillMFU { get; set; }
     [JsonPropertyName("isDualDiePackage")] public bool IsDualDiePackage { get; set; }
     [JsonPropertyName("defaultReferencePriceWanRMB")] public double DefaultReferencePriceWanRMB { get; set; }
+    [JsonPropertyName("officialPriceLabel")] public string OfficialPriceLabel { get; set; } = "无官方资料";
     [JsonPropertyName("sourceURL")] public string SourceURL { get; set; } = "";
     [JsonPropertyName("notes")] public string Notes { get; set; } = "";
 

@@ -289,6 +289,22 @@ struct GPUCardSpec: Identifiable, Hashable {
         default: return 6.0
         }
     }
+
+    /// 厂商官方公开指导价 / 官网售价（仅收录官方明确公布的价格，B2B 商谈定价统一标注“无官方资料”）
+    var officialPriceLabel: String {
+        switch id {
+        case "nv-rtx-6000-ada": return "$6,800 (官方指导价)"
+        case "nv-rtx-5090": return "$1,999 / ¥16,499 起"
+        case "nv-rtx-5080": return "$999 / ¥8,299 起"
+        case "nv-rtx-4090": return "$1,599 / ¥12,999 起"
+        case "nv-rtx-3090": return "$1,499 / ¥11,999 起"
+        case "amd-w7900": return "$3,999 (官方指导价)"
+        case "intel-gaudi3": return "$125,000 / 8卡套件 (单卡 $15,625)"
+        case "apple-m3-ultra-512": return "$9,499 / ¥74,249 起"
+        case "apple-m4-max-128": return "$3,499 / ¥27,749 起"
+        default: return "无官方资料"
+        }
+    }
 }
 
 // MARK: - Multi-Node & Interconnect
