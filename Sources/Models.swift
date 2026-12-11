@@ -246,6 +246,8 @@ struct GPUCardSpec: Identifiable, Hashable {
         case "nv-a100-40": return 4.5
         case "nv-rtx-pro-6000": return 7.2
         case "nv-rtx-pro-6000-server": return 7.8
+        case "nv-rtx-pro-6000d": return 6.8
+        case "nv-rtx-pro-5000-72": return 4.8
         case "nv-rtx-pro-5000": return 3.6
         case "nv-rtx-6000-ada": return 5.5
         case "nv-l40s": return 6.2

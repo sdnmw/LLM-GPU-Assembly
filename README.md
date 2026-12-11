@@ -41,10 +41,10 @@
 
 ![DeepSeek V4 Flash 实测卡片](docs/screenshots/04-benchmark-cards.png)
 
-### 4. 56 款国产与 NVIDIA 加速卡硬件规格库
-- 覆盖 NVIDIA（GB300/GB200/B300/B200/H200/H100/H20/RTX PRO 6000/5090/L20 等）、AMD MI355X/MI300X、Intel Gaudi 3、华为昇腾（950/910C/910B/910B4/300I Duo）、寒武纪、沐曦、天数智芯、海光 DCU、摩尔线程、昆仑芯、壁仞/燧原、Apple Silicon。
+### 4. 58 款国产与 NVIDIA 加速卡硬件规格库
+- 覆盖 NVIDIA（GB300/GB200/B300/B200/H200/H100/H20/RTX PRO 6000/6000D/5000 72GB & 48GB/5090/L20 等）、AMD MI355X/MI300X、Intel Gaudi 3、华为昇腾（950/910C/910B/910B4/300I Duo）、寒武纪、沐曦、天数智芯、海光 DCU、摩尔线程、昆仑芯、壁仞/燧原、Apple Silicon。
 
-![56 款加速卡硬件规格库](docs/screenshots/05-hardware-catalog.png)
+![58 款加速卡硬件规格库](docs/screenshots/05-hardware-catalog.png)
 
 ### 5. Roofline 性能、电费 TCO 与透明公式导出
 - 芯片与量化路径差异化校准（区分原生 FP4 / Marlin 反量化 / 昇腾 W8A8），估算 TTFT、TPOT、单路吞吐、并发总吞吐。
